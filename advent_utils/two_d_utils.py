@@ -47,7 +47,7 @@ class Rectangle:
 
     def overlaps(self, other: 'Rectangle') -> bool:
         return not (other.max_x <= self.min_x or self.max_x <= other.min_x or
-            other.max_y <= self.min_y or self.max_y <= other.min_y)
+                    other.max_y <= self.min_y or self.max_y <= other.min_y)
 
     def __str__(self):
         return f'Rectangle({(self.min_x, self.min_y)},{(self.max_x, self.max_y)}, area = {self.area})'
@@ -245,3 +245,9 @@ class Vector(Tuple[int, int]):
 
     def scale(self, scale: int) -> 'Vector':
         return Vector(scale * self.x, scale * self.y)
+
+    def rotate_right(self) -> 'Vector':
+        return Vector(-self.y, self.x)
+
+    def inverse(self) -> 'Vector':
+        return Vector(-self.x, -self.y)
