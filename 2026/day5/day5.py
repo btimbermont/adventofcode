@@ -62,6 +62,23 @@ def possible_values(buttons: List[Button], max_presses: int) -> List[str]:
     return possible_values
 
 
+def all_possible_values(buttons: List[Button]) -> List[str]:
+    possible_values = []
+    values_to_explore = ['0']
+    while len(values_to_explore) > 0:
+        next_values_to_explore = []
+        for value in values_to_explore:
+            for button in buttons:
+                next_value = button.apply(value)
+                if len(next_value) <=4:
+                    if next_value not in possible_values:
+                        possible_values.append(next_value)
+                        next_values_to_explore.append(next_value)
+        values_to_explore = next_values_to_explore
+    possible_values.sort(key=int)
+    return possible_values
+
+
 if __name__ == '__main__':
     with open('input.txt', 'r') as f:
         input = f.read()
@@ -69,5 +86,9 @@ if __name__ == '__main__':
     print(buttons)
     print('part 1')
     possible_values = possible_values(buttons, 3)
+    vals = [int(v) for v in possible_values]
+    print(sum(vals))
+    print('part 2')
+    possible_values = all_possible_values(buttons)
     vals = [int(v) for v in possible_values]
     print(sum(vals))
