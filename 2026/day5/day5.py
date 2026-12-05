@@ -1,6 +1,6 @@
 import re
-from dataclasses import dataclass
-from typing import Callable
+from dataclasses import dataclass, field
+from typing import Callable, List
 
 APPEND_BUTTON = re.compile(r'\[(\d+)]')
 MULTIPLY_BUTTON = re.compile(r'\[\*(\d+)]')
@@ -13,7 +13,7 @@ BKSP_BUTTON = '[bksp]'
 @dataclass
 class Button:
     name: str
-    method: Callable[[str], str]
+    method: Callable[[str], str] = field(repr=False)
 
     def apply(self, value: str) -> str:
         return self.method(value)
@@ -24,7 +24,7 @@ def parse_button(input: str) -> Button:
     # append
     match = APPEND_BUTTON.match(input)
     if match:
-        return Button(input, lambda v: v + match.group(1))
+        return Button(input, lambda v: str(int(v + match.group(1))))
     # multiply
     match = MULTIPLY_BUTTON.match(input)
     if match:
@@ -46,8 +46,28 @@ def parse_button(input: str) -> Button:
     raise ValueError(f"Can't parse button {input}")
 
 
+def possible_values(buttons: List[Button], max_presses: int) -> List[str]:
+    possible_values = []
+    values_to_explore = ['0']
+    for current_pressed in range(max_presses):
+        next_values_to_explore = []
+        for value in values_to_explore:
+            for button in buttons:
+                next_value = button.apply(value)
+                if next_value not in possible_values:
+                    possible_values.append(next_value)
+                    next_values_to_explore.append(next_value)
+        values_to_explore = next_values_to_explore
+    possible_values.sort(key=int)
+    return possible_values
+
+
 if __name__ == '__main__':
-    b = parse_button('[oct]')
-    print(b.apply('123'))
-    print(b.apply('1'))
-    print(b.apply('0'))
+    with open('input.txt', 'r') as f:
+        input = f.read()
+    buttons = [parse_button(s) for s in input.split()]
+    print(buttons)
+    print('part 1')
+    possible_values = possible_values(buttons, 3)
+    vals = [int(v) for v in possible_values]
+    print(sum(vals))
