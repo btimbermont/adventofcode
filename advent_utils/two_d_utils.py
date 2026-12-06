@@ -243,6 +243,11 @@ class Vector(Tuple[int, int]):
             raise ValueError("cannot add vector to something that isn't another vector or tuple")
         return Vector(self.x + other[0], self.y + other[1])
 
+    def __sub__(self, other):
+        if not isinstance(other, Tuple):
+            raise ValueError("cannot add vector to something that isn't another vector or tuple")
+        return Vector(self.x - other[0], self.y - other[1])
+
     def scale(self, scale: int) -> 'Vector':
         return Vector(scale * self.x, scale * self.y)
 
@@ -251,3 +256,6 @@ class Vector(Tuple[int, int]):
 
     def inverse(self) -> 'Vector':
         return Vector(-self.x, -self.y)
+
+def rotate_clockwise(matrix):
+    return [list(row) for row in zip(*matrix[::-1])]
