@@ -1,6 +1,6 @@
 from typing import Dict
 
-from advent_utils.two_d_utils import Vector
+from advent_utils.two_d_utils import Vector, SparsePointMap
 
 cached_locations: Dict[str, Vector] = {}
 
@@ -39,17 +39,16 @@ def is_x(top_left: Vector, size: int) -> bool:
     for i in range(size):
         if Vector(top_left[0] + i, top_left[1] + i) not in cached_locations.values():
             return False
-        if Vector(top_left[0] + i, top_left[1] + size - i) not in cached_locations.values():
+        if Vector(top_left[0] + i, top_left[1] + size - 1 - i) not in cached_locations.values():
             return False
     return True
 
-def get_size_of_X(top_left:Vector) -> int:
+
+def get_size_of_X(top_left: Vector) -> int:
     max_size = 0
-    for size in range(1, 20):
+    for size in range(2, 100):
         if is_x(top_left, size):
             max_size = size
-        else:
-            break
     return max_size
 
 
@@ -71,7 +70,4 @@ if __name__ == '__main__':
     print(f'calculated all possible locations, {len(lines) - len(cached_locations)} locations cannot be located')
     # locate a giant X
     locations = cached_locations.values()
-    for l in locations:
-        size = get_size_of_X(l)
-        if size:
-            print(f'size of X at {l}: {size}')
+    # TODO: detect diagonals that have lots of points on them?
