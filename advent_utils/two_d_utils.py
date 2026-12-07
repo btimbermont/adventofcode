@@ -248,8 +248,8 @@ class Vector(Tuple[int, int]):
             raise ValueError("cannot add vector to something that isn't another vector or tuple")
         return Vector(self.x - other[0], self.y - other[1])
 
-    def scale(self, scale: int) -> 'Vector':
-        return Vector(scale * self.x, scale * self.y)
+    def scale(self, scale: float) -> 'Vector':
+        return Vector(int(scale * self.x), int(scale * self.y))
 
     def rotate_right(self) -> 'Vector':
         return Vector(-self.y, self.x)
