@@ -69,13 +69,12 @@ def rem(list, element):
         list.remove(element)
 
 if __name__ == '__main__':
-    map = String2dMap(path='test_input.txt')
+    map = String2dMap(path='test_input2.txt')
     print('part 1')
     print(map)
-    fill_in_damaged_traces(map)
-    print(map)
-    fill_in_damaged_traces(map)
-    print(map)
-    fill_in_damaged_traces(map)
-    print()
-    print(map)
+    filled_in = fill_in_damaged_traces(map)
+    while filled_in:
+        print()
+        print(f'filled in {len(filled_in)} traces')
+        print(map)
+        filled_in = fill_in_damaged_traces(map)
