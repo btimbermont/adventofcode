@@ -1,0 +1,81 @@
+from typing import Tuple, List
+
+from advent_utils.two_d_utils import String2dMap, Point
+
+
+def fill_in_damaged_traces(map: String2dMap) -> List[Tuple[Point, str]]:
+    damaged_traces = map.lookup_content('.')
+    filled_in = []
+    for damaged_trace in damaged_traces:
+        possibilities = get_possible_content(map, damaged_trace)
+        if len(possibilities) == 1:
+            map.set_cell(damaged_trace, possibilities[0])
+            filled_in.append((damaged_trace, possibilities[0]))
+    return filled_in
+
+
+def get_possible_content(map: String2dMap, p: Point) -> List[str]:
+    top = map.get_cell((p[0], p[1] - 1))
+    top_possible = top is not None and top in '.|F7'
+    top_required = top_possible and top != '.'
+
+    bottom = map.get_cell((p[0], p[1] + 1))
+    bottom_possible = bottom is not None and bottom in '.|LJ'
+    bottom_required = bottom_possible and bottom != '.'
+
+    left = map.get_cell((p[0] - 1, p[1]))
+    left_possible = left is not None and left in '.-LF'
+    left_required = left_possible and left != '.'
+
+    right = map.get_cell((p[0] + 1, p[1]))
+    right_possible = right is not None and right in '.-7J'
+    right_required = right_possible and right != '.'
+
+    # add possibilities
+    possibilities = []
+    if top_possible and bottom_possible:
+        possibilities.append('|')
+    if left_possible and right_possible:
+        possibilities.append('-')
+    if top_possible and left_possible:
+        possibilities.append('J')
+    if top_possible and right_possible:
+        possibilities.append('L')
+    if bottom_possible and left_possible:
+        possibilities.append('7')
+    if bottom_possible and right_possible:
+        possibilities.append('F')
+    # remove based on requirements
+    if top_required:
+        rem(possibilities, '-')
+        rem(possibilities, '7')
+        rem(possibilities, 'F')
+    if bottom_required:
+        rem(possibilities, '-')
+        rem(possibilities, 'J')
+        rem(possibilities, 'L')
+    if left_required:
+        rem(possibilities, '|')
+        rem(possibilities, 'L')
+        rem(possibilities, 'F')
+    if right_required:
+        rem(possibilities, '|')
+        rem(possibilities, 'J')
+        rem(possibilities, '7')
+    return possibilities
+
+def rem(list, element):
+    if element in list:
+        list.remove(element)
+
+if __name__ == '__main__':
+    map = String2dMap(path='test_input.txt')
+    print('part 1')
+    print(map)
+    fill_in_damaged_traces(map)
+    print(map)
+    fill_in_damaged_traces(map)
+    print(map)
+    fill_in_damaged_traces(map)
+    print()
+    print(map)

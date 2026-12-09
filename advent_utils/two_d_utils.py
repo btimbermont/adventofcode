@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Tuple, Optional, List, Callable, Dict
+from typing import Tuple, Optional, List, Callable, Dict, Union
 
 
 def read_file(path: str):
@@ -145,7 +145,7 @@ class String2dMap:
         self.lookup[new_content] = points
 
     def lookup_content(self, cell: str) -> List[Point]:
-        return list(self.lookup.get(cell))
+        return list(self.lookup[cell])
 
     def get_neighbors(self, point: Point, filter_outside: bool = True, include_diagonals: bool = False) -> List[Point]:
         neighbors = [(x, y) for x, y in get_neighbors(point, include_diagonals) if
@@ -227,8 +227,8 @@ class SparsePointMap(String2dMap):
 
 
 class Vector(Tuple[int, int]):
-    def __new__(cls, x: int, y: int):
-        return tuple.__new__(Vector, (x, y))
+    def __new__(cls, x: Union[int, Tuple[int, int]], y: int = None):
+        return tuple.__new__(Vector, (x, y)) if isinstance(x, int) else tuple.__new__(Vector, x)
 
     @property
     def x(self):
@@ -256,6 +256,11 @@ class Vector(Tuple[int, int]):
 
     def inverse(self) -> 'Vector':
         return Vector(-self.x, -self.y)
+
+
+def diff(x: Point, y: Point) -> Vector:
+    return Vector(y[0] - x[0], y[1] - x[1])
+
 
 def rotate_clockwise(matrix):
     return [list(row) for row in zip(*matrix[::-1])]
