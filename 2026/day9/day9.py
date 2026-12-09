@@ -22,6 +22,13 @@ def fill_in_damaged_traces(map: String2dMap) -> List[Tuple[Point, str]]:
             filled_in.append((damaged_trace, possibilities[0]))
     return filled_in
 
+def fill_in_loop(map: String2dMap) -> List[Tuple[Point, str]]:
+    filled_in = fill_in_damaged_traces(map)
+    all_actions = [] + filled_in
+    while filled_in:
+        filled_in = fill_in_damaged_traces(map)
+        all_actions += filled_in
+    return all_actions
 
 def get_possible_content(map: String2dMap, p: Point) -> List[str]:
     top = map.get_cell((p[0], p[1] - 1))
@@ -84,25 +91,22 @@ def print_time(pos: Point, trace: str) -> int:
     position_factor = 1 + pos[1] + 1000 * pos[0]
     return base_time * position_factor
 
-
-if __name__ == '__main__':
-    map = String2dMap(path='input.txt')
-    print('part 1')
-    print(map)
-    filled_in = fill_in_damaged_traces(map)
-    all_actions = [] + filled_in
-    while filled_in:
-        print()
-        print(f'filled in {len(filled_in)} traces')
-        print(map)
-        filled_in = fill_in_damaged_traces(map)
-        all_actions += filled_in
-    print(print_time((2,25), 'J'))
-    actions_time = sum([print_time(p, t) for p, t in all_actions])
-    print(f'print time actions: {actions_time}')
+def total_print_time(map: String2dMap) -> int:
     total_time = 0
     for point in map.all_points():
         trace = map.get_cell(point)
         if trace in based_durations.keys():
             total_time += print_time(point, trace)
-    print(f'total time: {total_time}')
+    return total_time
+
+
+if __name__ == '__main__':
+    map = String2dMap(path='test_input.txt')
+    print('part 1')
+    print(map)
+    actions = fill_in_loop(map)
+    print(f'Filled in {len(actions)} traces')
+    print(map)
+    print(f'total time: {total_print_time(map)}')
+
+    print('part2')
