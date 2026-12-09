@@ -99,6 +99,16 @@ def total_print_time(map: String2dMap) -> int:
             total_time += print_time(point, trace)
     return total_time
 
+def try_complete(map: String2dMap) -> bool:
+    damaged_traces = map.lookup_content('.')
+    if not damaged_traces:
+        return True
+    point = damaged_traces[0]
+    options = get_possible_content(map, point)
+    for option in options:
+        print(f'Trying {option} at {point}')
+        all_actions = [map.set_cell(point, option)]
+        fill_in_loop(map)
 
 if __name__ == '__main__':
     map = String2dMap(path='test_input.txt')
