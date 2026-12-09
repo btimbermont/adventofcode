@@ -2,6 +2,15 @@ from typing import Tuple, List
 
 from advent_utils.two_d_utils import String2dMap, Point
 
+based_durations = {
+    '|': 2,
+    '-': 3,
+    'F': 5,
+    '7': 7,
+    'L': 11,
+    'J': 13
+}
+
 
 def fill_in_damaged_traces(map: String2dMap) -> List[Tuple[Point, str]]:
     damaged_traces = map.lookup_content('.')
@@ -64,17 +73,36 @@ def get_possible_content(map: String2dMap, p: Point) -> List[str]:
         rem(possibilities, '7')
     return possibilities
 
+
 def rem(list, element):
     if element in list:
         list.remove(element)
 
+
+def print_time(pos: Point, trace: str) -> int:
+    base_time = based_durations[trace]
+    position_factor = 1 + pos[1] + 1000 * pos[0]
+    return base_time * position_factor
+
+
 if __name__ == '__main__':
-    map = String2dMap(path='test_input2.txt')
+    map = String2dMap(path='input.txt')
     print('part 1')
     print(map)
     filled_in = fill_in_damaged_traces(map)
+    all_actions = [] + filled_in
     while filled_in:
         print()
         print(f'filled in {len(filled_in)} traces')
         print(map)
         filled_in = fill_in_damaged_traces(map)
+        all_actions += filled_in
+    print(print_time((2,25), 'J'))
+    actions_time = sum([print_time(p, t) for p, t in all_actions])
+    print(f'print time actions: {actions_time}')
+    total_time = 0
+    for point in map.all_points():
+        trace = map.get_cell(point)
+        if trace in based_durations.keys():
+            total_time += print_time(point, trace)
+    print(f'total time: {total_time}')
